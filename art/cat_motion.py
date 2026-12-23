@@ -7,7 +7,8 @@ from mathutils import Euler, Matrix, Vector
 
 
 FPS = 24
-LAST_FRAME = 228
+LAST_FRAME = 192
+DEPTH = 3.4
 NECK_REST = Vector((-.055, -.018, 1.51))
 
 
@@ -21,16 +22,17 @@ def ease_between(time, start, end):
 
 
 def route(time):
-    """Floor position and yaw. The cat's local forward is Blender -Y."""
-    outgoing = max(0, min((time - 1.75) / 1.65, 1))
-    returning = max(0, min((time - 5.30) / 1.65, 1))
-    x = 1.58 * (outgoing - returning)
-    yaw = pi / 2 * (
-        ease_between(time, .83, 1.75)
-        - 2 * ease_between(time, 4.29, 5.30)
-        + ease_between(time, 6.95, 7.74)
-    )
-    return Vector((x, 0, 0)), yaw
+    """Floor position and yaw. The cat's local forward is Blender -Y.
+
+    The cat walks straight back, collects the folder at DEPTH, and returns
+    facing the viewer. The web page scales it with depth, so it is out of
+    sight between 3.65 and 4.15 seconds.
+    """
+    outgoing = max(0, min((time - 1.65) / 2, 1))
+    returning = max(0, min((time - 4.15) / 2, 1))
+    y = DEPTH * (outgoing - returning)
+    yaw = pi * (ease_between(time, .75, 1.65) + ease_between(time, 3.65, 4.15))
+    return Vector((0, y, 0)), yaw
 
 
 def heading(yaw):
@@ -40,11 +42,10 @@ def heading(yaw):
 def stepping_target(time, stance, phase):
     """Choose the next world-space landing before swinging off the old one."""
     stages = (
-        (.83, 1.75, 2, .105),
-        (1.75, 3.40, 2, .219),
-        (4.29, 5.30, 3, .115),
-        (5.30, 6.95, 2, .219),
-        (6.95, 7.74, 2, .105),
+        (.75, 1.65, 3, .105),
+        (1.65, 3.65, 4, .219),
+        (3.65, 4.15, 1, .115),
+        (4.15, 6.15, 4, .219),
     )
     previous = 0
 
@@ -148,10 +149,9 @@ def author_fetch(scene, root, motion, body, torso, bib, scarf, head, tail, legs,
     }
 
     def head_pose(time, height, present):
-        nod = ease_between(time, 3.40, 3.92) * (1 - ease_between(time, 3.95, 4.29))
         location = NECK_REST.lerp(Vector((-.03, -.53, .94 + height)), walking_amount(time))
-        location += Vector((0, -.14 * nod - .13 * present, -.50 * nod - .05 * present))
-        rotation = Euler((.65 * nod + .075 * present, 0, 0))
+        location += Vector((0, -.13 * present, -.05 * present))
+        rotation = Euler((.075 * present, 0, 0))
         return location, rotation
 
     carry_offset = Vector((.05, -.792, .124))
@@ -162,25 +162,20 @@ def author_fetch(scene, root, motion, body, torso, bib, scarf, head, tail, legs,
         center = position + heading(yaw) @ neck + face @ carry_offset
         return center, (face @ carry_turn).to_quaternion()
 
-    contact = 3.92
-    pickup_position, pickup_yaw = route(contact)
-    neck, neck_rotation = head_pose(contact, 0, 0)
-    ground_center, _ = carried_transform(pickup_position, pickup_yaw, neck, neck_rotation)
-    ground_center.z = .055
     ground_rotation = Euler((pi / 2, 0, -.12)).to_quaternion()
     present_rotation = Euler((-.105, -.075, -.10)).to_quaternion()
 
     for frame in range(LAST_FRAME + 1):
         time = frame / FPS
         amount = walking_amount(time)
-        presentation = ease_between(time, 8.04, 8.22) * (1 - ease_between(time, 8.76, 9.17))
-        paw_raise = ease_between(time, 8.00, 8.24) * (1 - ease_between(time, 8.78, 9.25))
+        presentation = ease_between(time, 6.59, 6.77) * (1 - ease_between(time, 7.31, 7.72))
+        paw_raise = ease_between(time, 6.55, 6.79) * (1 - ease_between(time, 7.33, 7.80))
         position, yaw = route(time)
-        gait = ((1.75 <= time <= 3.40) or (5.30 <= time <= 6.95))
-        cycle_start = 1.75 if time < 4 else 5.30
-        gait_fade = sin(pi * max(0, min((time - cycle_start) / 1.65, 1))) if gait else 0
-        bob = .039 * gait_fade * sin(12 * pi * (time - cycle_start) / 1.65)
-        roll = .037 * gait_fade * sin(6 * pi * (time - cycle_start) / 1.65)
+        gait = ((1.65 <= time <= 3.65) or (4.15 <= time <= 6.15))
+        cycle_start = 1.65 if time < 4 else 4.15
+        gait_fade = sin(pi * max(0, min((time - cycle_start) / 2, 1))) if gait else 0
+        bob = .039 * gait_fade * sin(8 * pi * (time - cycle_start))
+        roll = .037 * gait_fade * sin(4 * pi * (time - cycle_start))
         distance = .045 * sin(pi * ease_between(time, .05, .83))
         motion.location = position
         motion.rotation_euler = (0, 0, yaw)
@@ -228,19 +223,17 @@ def author_fetch(scene, root, motion, body, torso, bib, scarf, head, tail, legs,
                 blend_pose(lower, rest[lower], pose_segment(elbow, ankle, .15, .148, .12), reaching)
 
         center, rotation = carried_transform(position, yaw, neck, neck_rotation)
-        grab = ease_between(time, 3.84, 4.08)
-        center = ground_center.lerp(center, grab)
-        rotation = ground_rotation.slerp(rotation, ease_between(time, 3.97, 4.16))
         offered = Vector((-.10, -1.17, 1.12))
         center = center.lerp(offered, presentation)
         rotation = rotation.slerp(present_rotation, presentation)
-        if time > 8.76:
-            elapsed = time - 8.76
+        if time > 7.31:
+            elapsed = time - 7.31
             center = offered + Vector((.16 * elapsed, -.13 * elapsed, max(-1.065, -7.1 * elapsed ** 2)))
-            rotation = present_rotation.slerp(ground_rotation, ease_between(time, 8.76, 9.17))
+            rotation = present_rotation.slerp(ground_rotation, ease_between(time, 7.31, 7.72))
         folder.location = center
         folder.rotation_euler = rotation.to_euler("XYZ", folder.rotation_euler)
-        visibility = ease_between(time, .57, .88) * (1 - ease_between(time, 9.14, 9.34))
+        # The folder first appears while the cat is out of sight.
+        visibility = (time >= 3.8) * (1 - ease_between(time, 7.69, 7.89))
         # A zero-scale parent makes the exporter lose child transforms.
         folder.scale = (max(.001, visibility),) * 3
 
@@ -248,9 +241,8 @@ def author_fetch(scene, root, motion, body, torso, bib, scarf, head, tail, legs,
             key_pose(part, frame)
 
     for frame, name in (
-        (0, "Seated"), (20, "Crouch and turn"), (42, "Stalk"), (82, "Reach the folder"),
-        (94, "Pick up"), (127, "Carry home"), (167, "Turn front"), (186, "Sit"),
-        (202, "Present to viewer"), (210, "Release"), (228, "Seated"),
+        (0, "Seated"), (18, "Turn away"), (40, "Walk back"), (88, "Collect the folder"),
+        (100, "Carry home"), (148, "Sit"), (163, "Present to viewer"), (175, "Release"), (192, "Seated"),
     ):
         scene.timeline_markers.new(name, frame=frame)
     fetch_parts = {}
@@ -264,7 +256,7 @@ def author_fetch(scene, root, motion, body, torso, bib, scarf, head, tail, legs,
 
 
 def walking_amount(time):
-    return ease_between(time, .04, .91) * (1 - ease_between(time, 7.74, 8.10))
+    return ease_between(time, .04, .91) * (1 - ease_between(time, 6.20, 6.65))
 
 
 def arrange_animation(fetch_actions, idle_actions, idle_start):

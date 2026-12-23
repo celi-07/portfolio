@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "art"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ART))
+from cat_motion import DEPTH, LAST_FRAME, arrange_animation, author_fetch
 WEB = ROOT / "dist" / "assets"
 WEB.mkdir(parents=True, exist_ok=True)
 
@@ -156,7 +157,8 @@ def padded_patch(name, outline, depth, mat, parent, roundness=.19):
 
 root = pivot("CollectibleCat", (0, 0, 0))
 motion = pivot("FetchRoot", (0, 0, 0), root)
-motion["fetchHandoffSeconds"] = 8.42
+motion["fetchHandoffSeconds"] = 6.9
+motion["fetchDepth"] = DEPTH
 body = pivot("Breath", (0, 0, .49), motion)
 head_motion = pivot("HeadMotion", (-.055, -.018, 1.51), motion)
 head = pivot("HeadPivot", (0, 0, 0), head_motion)
@@ -320,14 +322,13 @@ stroke("Smile right curl", [(.004, -.647, .193), (.061, -.649, .185), (.114, -.6
     (.121, -.630, .235, .25)], .015, ink, head)
 oval("Nose glint", (-.016, -.673, .307), (.024, .009, .008), hardware, head, sides=20)
 
-from cat_motion import LAST_FRAME, arrange_animation, author_fetch
 scene = bpy.context.scene
 fetch_parts = author_fetch(scene, root, motion, body, torso, bib, scarf, head_motion, tail, legs, material, pivot)
 idle_parts = (body, tail)
 for part in idle_parts:
     part.animation_data.action = None
 scene.render.fps = 24
-scene.frame_start, scene.frame_end = 0, 228
+scene.frame_start, scene.frame_end = 0, LAST_FRAME
 for frame, breath, tail_a, tail_b in (
      (0, 1.0, -.06, -.02), (30, 1.015, .035, .040), (60, 1.0, .12, .0),
      (90, 1.012, .010, -.045), (120, 1.0, -.06, -.02),

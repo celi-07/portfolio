@@ -1,67 +1,39 @@
-﻿.project-guide {
-  --guide-accent: var(--accent, #a83726);
-  --guide-scene: #eee7da;
-  --guide-highlight: #faf5e9;
-  width: 100%;
-  color: var(--ink, #24201d);
-}
-
-.guide-stage {
-  position: relative;
-  background: radial-gradient(ellipse at 48% 41%, var(--guide-highlight), var(--guide-scene) 78%);
-  border: 1px solid var(--line, #e1d8cb);
-  border-radius: 11px 11px 0 0;
-  min-width: 0;
-}
+/* The cat itself. It lives in .hero-cat or a .cat-slot; see cat.js. */
 
 .guide-cat {
-  position: relative;
-  isolation: isolate;
+  position: absolute;
+  inset: 0;
   display: block;
-  appearance: none;
   width: 100%;
-  aspect-ratio: 1.32;
+  height: 100%;
   padding: 0;
   border: 0;
-  border-radius: inherit;
-  background: transparent;
+  background: none;
   cursor: pointer;
-  overflow: hidden;
 }
 
-.guide-cat:disabled { cursor: default; }
-.guide-cat[aria-disabled="true"], .guide-fetch[aria-disabled="true"] { cursor: progress; }
-
-.guide-halo {
-  position: absolute;
-  inset: 8% auto auto 50%;
-  translate: -50% 0;
-  height: 81%;
-  aspect-ratio: 1;
-  border: 1px solid #8c69472a;
-  border-radius: 50%;
+.guide-cat:disabled {
+  cursor: default;
 }
 
-.guide-halo::before {
-  content: "";
-  position: absolute;
-  inset: 6%;
-  border: 1px solid #8c694717;
-  border-radius: inherit;
+.guide-cat[aria-disabled="true"],
+.guide-fetch[aria-disabled="true"] {
+  cursor: progress;
 }
 
 .guide-shadow {
   position: absolute;
-  left: 29%;
+  left: 22%;
   bottom: 9%;
-  width: 42%;
-  height: 8%;
+  width: 56%;
+  height: 7%;
   border-radius: 50%;
-  background: #80664e42;
+  background: #19181738;
   filter: blur(9px);
 }
 
-.guide-poster, .guide-canvas {
+.guide-poster,
+.guide-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -69,83 +41,121 @@
   pointer-events: none;
 }
 
-.guide-poster { object-fit: contain; }
-.guide-canvas, .guide-cat.is-live .guide-poster { visibility: hidden; }
-.guide-cat.is-live .guide-canvas { visibility: visible; }
+.guide-poster {
+  object-fit: contain;
+}
 
-.guide-toolbar {
+/* In the hero the canvas spans the whole name, so the cat can walk across it. */
+.hero-cat .guide-canvas {
+  left: 50%;
+  width: 100cqw;
+  max-width: none;
+  translate: -50% 0;
+}
+
+.guide-canvas,
+.guide-cat.is-live .guide-poster {
+  visibility: hidden;
+}
+
+.guide-cat.is-live .guide-canvas {
+  visibility: visible;
+}
+
+.guide-delivery {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-}
-
-.guide-fetch {
-  appearance: none;
-  display: inline-flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: .52rem;
-  min-height: 44px;
-  padding: .38rem .70rem .38rem .75rem;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: var(--guide-accent);
+  bottom: -26px;
+  left: 50%;
+  z-index: 1;
+  padding: .45rem .9rem;
+  border-radius: 99px;
+  background: var(--ink);
   color: #fff;
-  font-family: inherit;
-  font-size: .75rem;
+  font-size: .88rem;
   font-weight: 600;
-  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  translate: -50% 0;
 }
 
-.guide-fetch[hidden] { display: none; }
-.guide-fetch:hover { background: color-mix(in srgb, var(--guide-accent), #201d1a 18%); }
-.guide-fetch-icon { font-size: 1rem; line-height: 1; }
-
-.guide-cat:focus-visible, .guide-fetch:focus-visible, .guide-link:focus-visible {
-  outline: 2px solid var(--guide-accent);
-  outline-offset: 3px;
-}
+/* What the cat has fetched */
 
 .guide-project {
-  padding: .76rem .95rem .88rem;
-  background: var(--surface, #fff);
-  border: 1px solid var(--line, #e1d8cb);
-  border-top: none;
-  border-radius: 0 0 11px 11px;
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
 }
 
-.guide-project-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .25rem .65rem;
-  flex-wrap: wrap;
+.guide-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.3;
+  object-fit: cover;
+  object-position: left top;
+  border-radius: 16px;
 }
 
 .guide-project h2 {
-  margin: 0;
-  font: inherit;
-  font-weight: 650;
+  font-size: 1.24rem;
+  font-weight: 680;
+  letter-spacing: -.025em;
 }
 
 .guide-project p {
-  margin: .16rem 0 0;
-  color: var(--muted, #665e55);
-  font-size: .81rem;
-  line-height: 1.45;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .95rem;
+  line-height: 1.5;
 }
 
 .guide-link {
   display: inline-flex;
   align-items: center;
-  gap: .22rem;
-  min-height: 26px;
-  font-size: .75rem;
-  font-weight: 620;
-  color: var(--guide-accent);
+  gap: .4rem;
+  min-height: 40px;
+  font-size: .95rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.guide-link:hover { text-decoration: underline; }
+.guide-link:hover {
+  color: var(--accent);
+}
 
+.guide-fetch {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 48px;
+  margin-top: 20px;
+  padding: .6rem 1.35rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff;
+  font: 600 .97rem/1.3 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .2s;
+}
 
+.guide-fetch:hover {
+  background: var(--accent-dark);
+}
+
+.guide-fetch-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+  transition: transform .5s var(--ease);
+}
+
+.guide-fetch:hover .guide-fetch-icon {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 420px) {
+  .guide-project {
+    grid-template-columns: 36% minmax(0, 1fr);
+    gap: 16px;
+  }
+}

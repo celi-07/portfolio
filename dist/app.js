@@ -43,6 +43,8 @@ let portfolio;
 let records;
 let mountGuide;
 let ignorePosition = false;
+let navFrame = 0;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const itemHref = id => detailPrefix + encodeURIComponent(id);
 const sectionHref = section => '#' + encodeURIComponent(section.id);
@@ -101,14 +103,17 @@ function action(source, className, symbol = '↗') {
 
 function renderHeader() {
   const { profile, ui = {} } = portfolio;
-  const home = link(profile.name, '#top', 'wordmark');
+  const home = add(link('', '#top', 'wordmark'), node('span', 'wordmark-name', profile.name));
   home.setAttribute('aria-label', ui.homeLabel ?? profile.name + ', home');
   if (ui.skipLink) document.querySelector('.skip').textContent = ui.skipLink;
   if (profile.initials) home.prepend(node('span', 'monogram', profile.initials));
   const nav = node('nav', 'main-nav');
   nav.setAttribute('aria-label', ui.navLabel ?? 'Main navigation');
   for (const item of ui.nav ?? []) nav.append(link(item.label, item.href));
-  add(header, home, nav, action(profile.cv, 'header-cv', '↗'));
+  const marker = node('span', 'nav-marker');
+  marker.setAttribute('aria-hidden', 'true');
+  nav.append(marker);
+  add(header, add(node('div', 'frame header-inner'), home, nav, action(profile.cv, 'header-cv', '↗')));
   add(footer, add(node('div', 'frame footer-inner'),
     node('span', '', ui.copyright ?? profile.name),
     ui.backToTop && link(ui.backToTop, '#top', 'footer-top', '↑')));
@@ -130,6 +135,31 @@ function media(item, className, eager = false) {
   return add(figure, image, optional('figcaption', '', item.image.caption));
 }
 
+// Marks the navigation link for the part of the page being read.
+function updateNav() {
+  navFrame = 0;
+  const nav = header.querySelector('.main-nav');
+  if (!nav) return;
+  let current = null;
+  if (currentView === 'home') {
+    const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    for (const anchor of nav.querySelectorAll('a[href^="#"]')) {
+      const target = targetFor(anchor.getAttribute('href'));
+      if (target && (atEnd || target.getBoundingClientRect().top < window.innerHeight * .4)) current = anchor;
+    }
+  }
+  for (const anchor of nav.querySelectorAll('a')) {
+    if (anchor === current) anchor.setAttribute('aria-current', 'location');
+    else anchor.removeAttribute('aria-current');
+  }
+  nav.classList.toggle('has-current', Boolean(current));
+  if (current) nav.style.setProperty('--marker', current.offsetLeft + current.offsetWidth / 2 + 'px');
+}
+
+function queueNavUpdate() {
+  if (!navFrame) navFrame = requestAnimationFrame(updateNav);
+}
+
 function productCard(item, ui) {
   const actions = node('div', 'product-actions');
   const label = ui.productsAction ?? 'View project';
@@ -142,6 +172,7 @@ function productCard(item, ui) {
       optional('p', 'meta platform-label', item.subtitle),
       node('h3', '', item.title),
       optional('p', 'product-summary', item.summary),
+      item.stack?.length && add(node('ul', 'stack-list'), ...item.stack.map(toolItem)),
       actions));
 }
 
@@ -183,15 +214,17 @@ function timelineRow(item) {
 
 function skillCard(item) {
   const title = add(node('h3'), node('span', '', item.title));
-  const arrow = node('span', 'link-arrow', '→');
+  const arrow = node('span', 'row-arrow', '→');
   arrow.setAttribute('aria-hidden', 'true');
   return add(node('li'), add(link('', itemHref(item.id), 'skill-link'),
-    add(title, arrow), optional('p', '', item.summary)));
+    title,
+    item.stack?.length ? add(node('ul', 'stack-list'), ...item.stack.map(toolItem)) : optional('p', '', item.summary),
+    arrow));
 }
 
 function renderSection(section, aliases) {
   const { ui = {} } = portfolio;
-  const element = node('section', 'home-section section-' + section.kind);
+  const element = node('section', 'home-section frame section-' + section.kind);
   element.id = section.id;
   const heading = node('h2', '', section.title);
   heading.id = 'heading-' + section.id;
@@ -202,7 +235,9 @@ function renderSection(section, aliases) {
     target.id = alias;
     element.append(target);
   }
-  add(element, add(node('div', 'section-heading'), heading, optional('p', '', section.intro)));
+  const sectionHeading = add(node('div', 'section-heading'), heading, optional('p', '', section.intro));
+  if (section.kind !== 'products' && section.kind !== 'publications') sectionHeading.append(node('div', 'cat-slot'));
+  element.append(sectionHeading);
   if (section.kind === 'products') {
     element.append(add(node('div', 'product-grid'), ...section.items.map(item => productCard(item, ui))));
   } else if (section.kind === 'publications') {
@@ -221,10 +256,14 @@ function renderHome() {
   const { profile, sections, guide, ui = {} } = portfolio;
   const products = sections.find(section => section.kind === 'products');
   const about = sections.find(section => section.kind === 'timeline');
-  const title = node('h1', '', profile.name);
+  // The cat sits in the gap after the first word, so the size follows the longest word.
+  const [firstName, ...otherNames] = profile.name.trim().split(/\s+/);
+  const lastName = otherNames.join(' ');
+  const title = add(node('h1', 'hero-name'), node('span', '', firstName),
+    lastName && document.createTextNode(' '), lastName && node('span', '', lastName));
   title.id = 'hero-name';
   title.tabIndex = -1;
-  const hero = node('section', 'hero');
+  const hero = node('section', 'hero frame');
   hero.setAttribute('aria-labelledby', title.id);
   const guideHost = node('div', 'guide-host');
   guideHost.id = 'project-guide';
@@ -233,14 +272,18 @@ function renderHome() {
     heroLinks.append(link(ui.heroAction ?? 'Explore my work', ui.heroActionHref ?? sectionHref(products), 'button button-primary', '↓'));
   }
   add(heroLinks, action(profile.cv, 'button button-secondary'));
+  const heroSlot = node('div', 'hero-cat');
+  const heroStage = node('div', 'hero-stage');
+  heroStage.style.setProperty('--word', Math.max(firstName.length, lastName.length, 4));
+  heroStage.style.setProperty('--letters', profile.name.length);
   add(hero,
-    add(node('div', 'hero-copy'),
-      optional('p', 'hero-role', profile.role),
-      title,
-      optional('p', 'hero-intro', profile.intro),
-      heroLinks,
-      profile.location && add(node('p', 'meta hero-location'), node('span', 'location-dot'), profile.location)),
-    guideHost);
+    add(heroStage, title, heroSlot),
+    add(node('div', 'hero-info'),
+      add(node('div', 'hero-copy'),
+        add(node('p', 'hero-role'), optional('strong', '', profile.role), optional('span', '', profile.location)),
+        optional('p', 'hero-intro', profile.intro),
+        heroLinks),
+      guideHost));
   main.append(hero);
   for (const section of sections) {
     const aliases = [section === products && 'work', section === about && 'about'].filter(Boolean);
@@ -253,9 +296,12 @@ function renderHome() {
   contact.setAttribute('aria-labelledby', contactTitle.id);
   const contactLinks = node('div', 'contact-links');
   for (const item of profile.links ?? []) add(contactLinks, action(item, 'button button-secondary'));
-  add(main, add(contact, add(node('div'), contactTitle, optional('p', '', ui.contactIntro)), contactLinks));
+  add(main, add(contact, add(node('div', 'frame contact-inner'),
+    node('div', 'cat-slot contact-cat'), contactTitle, optional('p', '', ui.contactIntro), contactLinks)));
   if (mountGuide && guide && products) {
-    cleanupGuide = mountGuide(guideHost, { guide, products: products.items, itemHref });
+    cleanupGuide = mountGuide(guideHost, {
+      guide, products: products.items, itemHref, home: heroSlot, slots: [...main.querySelectorAll('.cat-slot')]
+    });
   }
   document.title = profile.title ?? profile.name;
   description.content = profile.description ?? profile.intro ?? '';
@@ -272,7 +318,7 @@ function backLink(text, href) {
 
 function renderDetail(record) {
   const { profile, ui = {} } = portfolio;
-  const article = node('article', 'detail-page');
+  const article = node('article', 'detail-page frame');
   let title;
   if (record) {
     const { item, section } = record;
@@ -309,6 +355,13 @@ function renderDetail(record) {
       add(sidebar, add(node('section'), node('h2', '', ui.detailCertificates ?? 'Certificates'), certificates));
     }
     add(article, add(node('div', 'detail-columns'), prose.childElementCount && prose, sidebar.childElementCount && sidebar));
+    if (section.items.length > 1) {
+      const next = section.items[(section.items.indexOf(item) + 1) % section.items.length];
+      const nextLink = link('', itemHref(next.id), 'detail-next');
+      const arrow = node('span', 'row-arrow', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      add(article, add(nextLink, node('span', 'meta', ui.detailNext ?? 'Next'), node('strong', '', next.title), arrow));
+    }
     description.content = item.summary ?? profile.description ?? '';
   } else {
     title = node('h1', '', ui.unavailableTitle ?? 'Page unavailable');
@@ -368,6 +421,7 @@ function activateRoute({ initial = false, restore = false, smoothTop = false } =
     if (route.key === 'home') renderHome();
     else renderDetail(route.record);
     currentView = route.key;
+    document.body.dataset.view = route.key === 'home' ? 'home' : 'detail';
   }
 
   ignorePosition = true;
@@ -386,13 +440,14 @@ function activateRoute({ initial = false, restore = false, smoothTop = false } =
     }
 
     if (saved) window.scrollTo(0, saved.scroll);
-    else if (section && section !== document.body && section !== main) section.scrollIntoView({ block: 'start' });
+    else if (section && section !== document.body && section !== main) section.scrollIntoView({ block: 'start', behavior: changedView || initial || reducedMotion.matches ? 'instant' : 'smooth' });
     else window.scrollTo({ top: 0, left: 0, behavior: smoothTop ? 'smooth' : 'instant' });
 
     requestAnimationFrame(() => {
       if (renderedEntry !== currentEntry) return;
       ignorePosition = false;
       snapshot();
+      updateNav();
     });
   });
 }
@@ -430,11 +485,15 @@ document.addEventListener('click', event => {
   const extra = currentView === 'home' && hash.startsWith(detailPrefix) ? { fromHome: true } : {};
   if (hash === location.hash) history.replaceState(createEntry(extra), '', hash);
   else history.pushState(createEntry(extra), '', hash);
-  const smoothTop = anchor.classList.contains('footer-top') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smoothTop = anchor.classList.contains('footer-top') && !reducedMotion.matches;
   activateRoute({ smoothTop });
 });
 
-window.addEventListener('scroll', () => snapshot(), { passive: true });
+window.addEventListener('scroll', () => {
+  snapshot();
+  queueNavUpdate();
+}, { passive: true });
+window.addEventListener('resize', queueNavUpdate);
 window.addEventListener('popstate', syncBrowserRoute);
 window.addEventListener('hashchange', syncBrowserRoute);
 
@@ -460,7 +519,7 @@ async function loadPortfolio() {
     activateRoute({ initial: true });
   } catch (error) {
     console.error('The portfolio could not load.', error);
-    main.replaceChildren(add(node('section', 'page-status'),
+    main.replaceChildren(add(node('section', 'page-status frame'),
       node('h1', '', 'Portfolio unavailable'),
       node('p', '', 'The portfolio could not load.'),
       link('Reload page', location.href, 'text-link')));

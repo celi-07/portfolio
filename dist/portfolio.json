@@ -706,6 +706,7 @@
   "ui": {
     "productsAction": "Read case study",
     "detailBack": "Back to portfolio",
+    "detailNext": "Next",
     "detailStack": "Tools",
     "detailLinks": "Links",
     "detailCertificates": "Certificates",

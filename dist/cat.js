@@ -17,37 +17,42 @@ function loadModelBytes(url) {
   return modelRequests.get(url);
 }
 
-export function mountGuide(host, { guide, products, itemHref }) {
+export function mountGuide(host, { guide, products, itemHref, home, slots = [] }) {
   if (!products.length) return () => {};
   const section = document.createElement("section");
   section.className = "project-guide";
   section.setAttribute("aria-label", guide.label);
   section.innerHTML = `
-    <div class="guide-stage">
-      <button class="guide-cat" type="button">
-        <span class="guide-halo" aria-hidden="true"></span>
-        <span class="guide-shadow" aria-hidden="true"></span>
-        <img class="guide-poster" alt="" draggable="false">
-        <canvas class="guide-canvas" aria-hidden="true"></canvas>
-      </button>
-      <div class="guide-toolbar">
-        <button class="guide-fetch" type="button"><span></span><span class="guide-fetch-icon" aria-hidden="true">↻</span></button>
-      </div>
-    </div>
     <div class="guide-project" aria-live="polite" aria-atomic="true">
-      <div class="guide-project-heading">
+      <img class="guide-thumb" alt="">
+      <div class="guide-project-copy">
         <h2></h2>
-        <a class="guide-link"><span></span><span aria-hidden="true">↗</span></a>
+        <p></p>
+        <a class="guide-link"><span></span><span aria-hidden="true">→</span></a>
       </div>
-      <p></p>
     </div>
+    <button class="guide-fetch" type="button"><span></span><span class="guide-fetch-icon" aria-hidden="true">↻</span></button>
   `;
   host.replaceChildren(section);
 
-  const stage = section.querySelector(".guide-cat");
-  const poster = section.querySelector(".guide-poster");
-  const canvas = section.querySelector(".guide-canvas");
-  const shadow = section.querySelector(".guide-shadow");
+  // One cat, moved between the hero and the slots further down the page.
+  const stage = document.createElement("button");
+  stage.className = "guide-cat";
+  stage.type = "button";
+  stage.innerHTML = `
+    <span class="guide-shadow" aria-hidden="true"></span>
+    <img class="guide-poster" alt="" draggable="false">
+    <canvas class="guide-canvas" aria-hidden="true"></canvas>
+  `;
+  const delivery = document.createElement("a");
+  delivery.className = "guide-delivery";
+  delivery.hidden = true;
+  home.append(stage);
+
+  const poster = stage.querySelector(".guide-poster");
+  const canvas = stage.querySelector(".guide-canvas");
+  const shadow = stage.querySelector(".guide-shadow");
+  const thumb = section.querySelector(".guide-thumb");
   const fetchButton = section.querySelector(".guide-fetch");
   const fetchText = fetchButton.firstElementChild;
   const projectCard = section.querySelector(".guide-project");
@@ -62,6 +67,8 @@ export function mountGuide(host, { guide, products, itemHref }) {
   let selected = 0;
   let pending = null;
   let cardAnimation;
+  let slot = home;
+  let slotFrame = 0;
 
   if (guide.poster) poster.src = guide.poster;
   stage.setAttribute("aria-label", guide.fetchLabel);
@@ -77,12 +84,17 @@ export function mountGuide(host, { guide, products, itemHref }) {
     summary.textContent = product.summary || product.subtitle;
     link.href = itemHref(product.id);
     link.setAttribute("aria-label", `${guide.projectLabel} — ${product.title}`);
+    thumb.hidden = !product.image?.src;
+    if (product.image?.src) thumb.src = product.image.src;
+    delivery.textContent = `${product.title} →`;
+    delivery.href = itemHref(product.id);
   }
 
   function handoffProject(animateCard = false) {
     if (pending === null || selected === pending) return;
     selected = pending;
     showProject();
+    delivery.hidden = slot === home;
     if (animateCard) {
       cardAnimation?.cancel();
       cardAnimation = projectCard.animate([
@@ -115,7 +127,41 @@ export function mountGuide(host, { guide, products, itemHref }) {
     activeScene.fetch(() => handoffProject(true), finishFetch);
   }
 
+  function slotInView() {
+    const line = innerHeight * .6;
+    if (home.getBoundingClientRect().bottom > 80) return home;
+    return slots.find(candidate => {
+      if (!candidate.offsetParent) return false;
+      const bounds = candidate.closest("section").getBoundingClientRect();
+      return bounds.bottom > line && candidate.getBoundingClientRect().top < innerHeight * .85;
+    });
+  }
+
+  function followReader() {
+    slotFrame = 0;
+    const next = slotInView();
+    if (!next || next === slot) return;
+    activeScene?.interrupt();
+    slot = next;
+    delivery.hidden = true;
+    slot.append(stage, delivery);
+    activeScene?.moved();
+    if (slot !== home && !preference.matches) {
+      stage.animate([
+        { transform: "translateY(38%) scale(.86, .7)", opacity: 0 },
+        { transform: "translateY(-7%) scale(.98, 1.04)", opacity: 1, offset: .55 },
+        { transform: "none", opacity: 1 }
+      ], { duration: 460, easing: "cubic-bezier(.3, .7, .3, 1)" });
+    }
+  }
+
+  function queueFollow() {
+    if (!slotFrame) slotFrame = requestAnimationFrame(followReader);
+  }
+
   showProject();
+  window.addEventListener("scroll", queueFollow, { passive: true, signal });
+  window.addEventListener("resize", queueFollow, { signal });
   stage.addEventListener("click", fetchProject, { signal });
   fetchButton.addEventListener("click", fetchProject, { signal });
   preference.addEventListener("change", event => {
@@ -163,10 +209,13 @@ export function mountGuide(host, { guide, products, itemHref }) {
   if (guide.src) enableScene();
   return () => {
     listeners.abort();
+    cancelAnimationFrame(slotFrame);
     cardAnimation?.cancel();
     activeScene?.dispose();
     releaseUnusedContext();
     section.remove();
+    stage.remove();
+    delivery.remove();
   };
 }
 
@@ -192,6 +241,9 @@ function disposeModel(model) {
   for (const geometry of geometries) geometry.dispose();
 }
 
+const HALF_HEIGHT = 1.71;
+const HORIZON = .8;
+
 function createScene(THREE, gltf, { stage, canvas, shadow, context, preference, signal, onInterrupt }) {
   const renderer = new THREE.WebGLRenderer({ canvas, context });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -213,7 +265,6 @@ function createScene(THREE, gltf, { stage, canvas, shadow, context, preference, 
   const cameraPosition = new THREE.Vector3(2.85, 3.25, 9.45);
   camera.position.copy(cameraPosition);
   camera.lookAt(.05, 1.32, 0);
-  const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
   const cameraUp = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
 
   const head = model.getObjectByName("HeadPivot");
@@ -236,8 +287,7 @@ function createScene(THREE, gltf, { stage, canvas, shadow, context, preference, 
 
   const rootRest = root?.getWorldPosition(new THREE.Vector3());
   const rootPosition = new THREE.Vector3();
-  const ground = new THREE.Vector3();
-  const groundRest = new THREE.Vector3();
+  const fetchDepth = root?.userData.fetchDepth || 1;
   const { clamp, smoothstep } = THREE.MathUtils;
   let frame = 0;
   let lost = context.isContextLost();
@@ -254,47 +304,43 @@ function createScene(THREE, gltf, { stage, canvas, shadow, context, preference, 
     return width > 0 && height > 0 && inView && !document.hidden && !lost && !signal.aborted;
   }
 
-  function frameCamera() {
-    let pan = 0;
-    let travel = 0;
+  // The camera is orthographic, so distance is drawn by hand: as the cat walks
+  // back it shrinks to nothing while its paws rise toward the horizon.
+  function placeCat() {
+    model.scale.setScalar(1);
+    model.position.set(0, 0, 0);
+    model.updateMatrixWorld();
+    let scale = 1;
     if (root) {
       root.getWorldPosition(rootPosition);
-      ground.subVectors(rootPosition, rootRest);
-      pan = ground.dot(cameraRight) * .57;
-      travel = smoothstep(Math.hypot(ground.x, ground.z), .14, 1.45);
+      const depth = clamp((rootRest.z - rootPosition.z) / fetchDepth, 0, 1);
+      scale = Math.max((1 - depth) / (1 + 1.2 * depth), .0001);
+      model.scale.setScalar(scale);
+      model.position.copy(rootRest).addScaledVector(rootPosition, -scale).addScaledVector(cameraUp, HORIZON * (1 - scale));
     }
-    const lift = .46 * travel;
-    camera.position.copy(cameraPosition).addScaledVector(cameraRight, pan).addScaledVector(cameraUp, -lift);
-    const halfHeight = 1.71 + .33 * travel;
-    const halfWidth = halfHeight * width / height;
-    camera.left = -halfWidth;
-    camera.right = halfWidth;
-    camera.top = halfHeight;
-    camera.bottom = -halfHeight;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-    if (root) {
-      ground.set(rootPosition.x, rootRest.y, rootPosition.z).project(camera);
-      groundRest.copy(rootRest).project(camera);
-      const x = (ground.x - groundRest.x) * width / 2 - pan * width / (halfWidth * 2);
-      const y = (groundRest.y - ground.y - lift / halfHeight) * height / 2;
-      shadow.style.transform = `translate(${x}px, ${y}px) scale(${1.71 / halfHeight})`;
-    }
+    const rise = HORIZON * (1 - scale) * height / (HALF_HEIGHT * 2);
+    shadow.style.transform = scale < 1 ? `translateY(${-rise}px) scale(${scale})` : "";
   }
 
   function render() {
     if (!canRender()) return;
-    frameCamera();
+    placeCat();
     renderer.render(scene, camera);
     if (!stage.classList.contains("is-live")) stage.classList.add("is-live");
   }
 
   function resize() {
     if (signal.aborted) return;
-    const bounds = stage.getBoundingClientRect();
-    width = bounds.width;
-    height = bounds.height;
-    if (width && height && !lost) renderer.setSize(width, height, false);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (width && height && !lost) {
+      renderer.setSize(width, height, false);
+      camera.top = HALF_HEIGHT;
+      camera.bottom = -HALF_HEIGHT;
+      camera.right = HALF_HEIGHT * width / height;
+      camera.left = -camera.right;
+      camera.updateProjectionMatrix();
+    }
     render();
   }
 
@@ -336,7 +382,7 @@ function createScene(THREE, gltf, { stage, canvas, shadow, context, preference, 
     let targetYaw = 0;
     let targetPitch = 0;
     if (pointer) {
-      const bounds = stage.getBoundingClientRect();
+      const bounds = canvas.getBoundingClientRect();
       targetYaw = .23 * clamp((pointer.x - bounds.left - width * .5) / (width * .65), -1, 1);
       targetPitch = .15 * clamp((pointer.y - bounds.top - height * .38) / (height * .72), -1, 1);
     }
@@ -431,9 +477,9 @@ function createScene(THREE, gltf, { stage, canvas, shadow, context, preference, 
   }, { signal });
 
   const observer = new ResizeObserver(resize);
-  observer.observe(stage);
-  const visibility = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  observer.observe(canvas);
+  const visibility = new IntersectionObserver(entries => {
+    inView = entries.at(-1).isIntersecting;
     if (!inView) {
       clearPointer();
       interrupt();
@@ -445,6 +491,11 @@ function createScene(THREE, gltf, { stage, canvas, shadow, context, preference, 
   resize();
 
   return {
+    interrupt,
+    moved() {
+      inView = true;
+      resize();
+    },
     available: () => Boolean(action) && canRender(),
     fetch(onHandoff, onComplete) {
       action.reset();
