@@ -9,7 +9,7 @@
     "title": "Jason Luman | Full-Stack Engineer (Web, Mobile & Backend)",
     "cv": {
       "label": "Download CV",
-      "url": "./assets/Jason-Luman-CV.pdf?v=2"
+      "url": "./assets/Jason-Luman-CV.pdf?v=3"
     },
     "links": [
       {
@@ -58,6 +58,7 @@
             "TypeScript",
             "React Native",
             "Expo",
+            "Supabase",
             "PostgreSQL",
             "Google Gemini API",
             "Three.js"
