@@ -124,15 +124,15 @@
           "period": "",
           "summary": "Save, search, and reuse copied text and screenshots from a private library on your PC. A separate UAT version includes a one-day free trial.",
           "image": {
-            "src": "./assets/work/snipmoor-library.webp",
+            "src": "./assets/work/snipmoor-library.webp?v=2",
             "alt": "SnipMoor library with a list of sample clips and a preview of the selected note",
             "caption": "App preview · Sample clips",
             "width": 1620,
             "height": 1110
           },
           "video": {
-            "src": "./assets/video/snipmoor.mp4",
-            "poster": "./assets/video/snipmoor.webp",
+            "src": "./assets/video/snipmoor.mp4?v=2",
+            "poster": "./assets/video/snipmoor.webp?v=2",
             "captions": "./assets/video/snipmoor.en.vtt",
             "label": "SnipMoor demo video",
             "caption": "Demo video · 1 min 20 s · Sample clips"
@@ -157,7 +157,7 @@
               ],
               "link": {
                 "label": "Download SnipMoor UAT",
-                "url": "https://github.com/celi-07/snipmoor-releases/releases/tag/uat-v1.0.7"
+                "url": "https://github.com/celi-07/snipmoor-releases/releases/tag/uat-v1.0.8"
               }
             },
             {
@@ -192,7 +192,7 @@
           "links": [
             {
               "label": "Try UAT free for one day",
-              "url": "https://github.com/celi-07/snipmoor-releases/releases/tag/uat-v1.0.7"
+              "url": "https://github.com/celi-07/snipmoor-releases/releases/tag/uat-v1.0.8"
             },
             {
               "label": "Product site",
