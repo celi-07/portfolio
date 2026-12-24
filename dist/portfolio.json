@@ -2,11 +2,11 @@
   "profile": {
     "name": "Jason Luman",
     "initials": "JL",
-    "role": "Mobile software engineer",
+    "role": "Full-stack engineer · Web & mobile frontend · Backend",
     "location": "Jakarta, Indonesia",
-    "intro": "I build mobile apps and practical software, from everyday school tools to personal finance and productivity apps.",
-    "description": "Jason Luman is a software engineer in Jakarta building React Native apps, school systems, and practical tools for everyday work.",
-    "title": "Jason Luman | Mobile Software Engineer",
+    "intro": "I’m a full-stack developer with almost 3 years of experience building mobile apps, web features, and REST APIs for a school platform used by thousands of people.",
+    "description": "Jason Luman is a full-stack engineer in Jakarta who builds web and mobile frontends and backend APIs with React Native, React, Next.js, C#/ASP.NET, and SQL.",
+    "title": "Jason Luman | Full-Stack Engineer (Web, Mobile & Backend)",
     "cv": {
       "label": "Download CV",
       "url": "./assets/Jason-Luman-CV.pdf"
@@ -298,43 +298,51 @@
       "id": "career",
       "title": "Career",
       "kind": "timeline",
-      "intro": "I work on school apps and systems at Bina Inovasi Global, the IT division of Bina Nusantara.",
+      "intro": "I build mobile apps, web features, and APIs for schools at Bina Inovasi Global, the IT division of Bina Nusantara.",
       "items": [
         {
           "id": "junior-software-engineer",
           "title": "Junior Software Engineer",
-          "subtitle": "Bina Inovasi Global · Jakarta Barat, Indonesia",
+          "subtitle": "Bina Inovasi Global · Jakarta Barat, Indonesia (Remote Mar – Jun 2026)",
           "period": "Mar 2025 – Present",
-          "summary": "I develop mobile tooling, maintain React Native releases, and contribute to school systems.",
+          "summary": "I build REST APIs, ASP.NET web features, and React Native modules for school systems, and cut build time by 73%.",
           "stack": [
             "React Native CLI",
-            "JavaScript",
-            "Redux",
-            "Git",
             "ASP.NET",
             "C#",
-            "SQL",
+            "SQL Server",
+            "JavaScript",
+            "Redux",
             "Azure DevOps",
+            "Git",
             "Xcode",
             "TestFlight"
           ],
           "blocks": [
             {
-              "heading": "School systems",
-              "paragraphs": [
-                "Our team developed cross-platform school systems. I contributed to synchronizing gradebooks with the learning management system, implementing a multi-tier database approval workflow, and building mobile modules for emergency attendance and digital policy enforcement."
+              "heading": "Backend and APIs",
+              "bullets": [
+                "Built REST APIs to create, view, update, delete, and bypass approvals in a multi-tier approval workflow.",
+                "Synced LMS data between a vendor app and the school’s web platform."
               ]
             },
             {
-              "heading": "Mobile maintenance",
-              "paragraphs": [
-                "I built in-app tools to inspect network requests and app state on the device, implemented deep-link navigation, and upgraded React Native in the existing codebase to keep dependencies stable."
+              "heading": "Web development",
+              "bullets": [
+                "Developed ASP.NET web features and APIs for student merit/demerit systems, backed by SQL Server and serving web and mobile clients."
               ]
             },
             {
-              "heading": "iOS release engineering",
-              "paragraphs": [
-                "I improved Azure CI/CD pipelines and upgraded the macOS build environment to meet App Store SDK requirements. I managed manual production releases using Xcode and TestFlight."
+              "heading": "Mobile development",
+              "bullets": [
+                "Developed React Native modules for emergency attendance and digital policy enforcement in an app used by thousands of staff, parents, and students."
+              ]
+            },
+            {
+              "heading": "Builds and releases",
+              "bullets": [
+                "Cut build time by 73%, from 2 hours 30 minutes to 40 minutes, by optimizing Azure CI/CD pipelines.",
+                "Managed 7 iOS production releases through Xcode and TestFlight, upgrading React Native and the macOS build environment to meet App Store SDK requirements."
               ]
             }
           ],
@@ -358,7 +366,7 @@
           "title": "Associate Software Engineer",
           "subtitle": "Bina Inovasi Global · Jakarta Barat, Indonesia",
           "period": "Mar 2024 – Feb 2025",
-          "summary": "I built React Native features for BINUS SCHOOL e-Desk and school event booking.",
+          "summary": "I built React Native modules for BINUS SCHOOL e-Desk across 5 schools, plus an event invitation and booking system.",
           "stack": [
             "React Native CLI",
             "JavaScript",
@@ -368,21 +376,21 @@
           ],
           "blocks": [
             {
-              "heading": "BINUS SCHOOL e-Desk across five schools",
-              "paragraphs": [
-                "I worked with my team to build cross-platform modules for class schedules, electives, and score summaries in BINUS SCHOOL e-Desk. We rolled these modules out across five schools."
+              "heading": "BINUS SCHOOL e-Desk across 5 schools",
+              "bullets": [
+                "Developed schedule, elective, and score summary modules for the BINUS SCHOOL e-Desk app across 5 schools."
               ]
             },
             {
               "heading": "Event invitations and booking",
-              "paragraphs": [
-                "I implemented a centralized invitation and booking system from technical specifications. It gave parents and school staff a shared place to coordinate events and reduced manual administrative work."
+              "bullets": [
+                "Implemented an event invitation and booking system that handles hundreds of parent and staff bookings per term."
               ]
             },
             {
               "heading": "Dashboard and connectivity",
-              "paragraphs": [
-                "I reworked dashboard interfaces to manage shared state with Redux and deployed a consistent offline dialog across the app’s modules."
+              "bullets": [
+                "Rebuilt dashboard interfaces with Redux and added a standard offline-connectivity dialog across all modules."
               ]
             }
           ],
