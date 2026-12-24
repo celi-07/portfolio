@@ -9,7 +9,7 @@
     "title": "Jason Luman | Full-Stack Engineer (Web, Mobile & Backend)",
     "cv": {
       "label": "Download CV",
-      "url": "./assets/Jason-Luman-CV.pdf"
+      "url": "./assets/Jason-Luman-CV.pdf?v=2"
     },
     "links": [
       {
@@ -55,6 +55,7 @@
           },
           "stack": [
             "Next.js",
+            "TypeScript",
             "React Native",
             "Expo",
             "PostgreSQL",
@@ -135,7 +136,6 @@
             "TypeScript",
             "Java",
             "Spring Boot",
-            "PostgreSQL",
             "Python",
             "scikit-learn"
           ],
@@ -143,7 +143,7 @@
             {
               "heading": "One answer from scattered records",
               "paragraphs": [
-                "Flood records in Indonesia are spread over news articles, agency maps, and resident reports. I built a Python pipeline that brings together about 136,000 of them, and checks and cleans them before they reach the site.",
+                "Flood records in Indonesia are spread over news articles, agency maps, and resident reports. I built a Python pipeline that brings together about 136,000 of them, and checks and cleans them before they reach the site. Resident reports and rain are refreshed every week.",
                 "Jakarta uses official counts for each of its 261 kelurahan. The rest of the country uses floods in the news for each regency and city, so the site says which kind of record it is showing and never calls a place safe."
               ]
             },
@@ -204,6 +204,7 @@
             "Tauri",
             "Rust",
             "React",
+            "TypeScript",
             "Cloudflare"
           ],
           "blocks": [
@@ -520,7 +521,7 @@
           "id": "binus-university",
           "title": "BINUS University",
           "subtitle": "Bachelor of Computer Science, Global Class · Tangerang, Indonesia",
-          "period": "Sep 2023 – 2027",
+          "period": "Sep 2023 – Feb 2027 (Exp.)",
           "summary": "Artificial Intelligence stream · GPA 3.92 / 4.00 · Dean’s List 2025",
           "blocks": [
             {
@@ -721,7 +722,7 @@
             {
               "heading": "Where I use them",
               "paragraphs": [
-                "I work with JavaScript on React Native apps, C# and SQL on school systems, and Rust on SnipMoor’s desktop app. Banjir nggak? uses TypeScript for the site, Java for the API, and Python for the data and models. I also use C, which I picked up at university and have continued to learn independently."
+                "I work with JavaScript on React Native apps, and C# and SQL on school systems. Finance Studio, SnipMoor, and the Banjir nggak? site are written in TypeScript. I use Rust for SnipMoor’s desktop app, and Java and Python for the API and data in Banjir nggak?. I also use C, which I picked up at university and have continued to learn independently."
               ]
             }
           ]
@@ -762,6 +763,8 @@
             "Microsoft Azure",
             "Azure DevOps",
             "Git",
+            "GitHub Actions",
+            "Docker",
             "Xcode",
             "TestFlight",
             "SQL Server",
@@ -774,7 +777,7 @@
             {
               "heading": "Where I use them",
               "paragraphs": [
-                "I’ve worked with Azure DevOps for CI/CD, and with Xcode and TestFlight for iOS releases. Finance Studio shares a PostgreSQL database across web and mobile, and SnipMoor uses Cloudflare for licensing."
+                "I’ve worked with Azure DevOps for CI/CD, and with Xcode and TestFlight for iOS releases. Finance Studio shares a PostgreSQL database across web and mobile, and SnipMoor uses Cloudflare for licensing. Banjir nggak? runs in a Docker container, with tests and weekly data updates on GitHub Actions."
               ]
             }
           ]
