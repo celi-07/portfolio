@@ -47,7 +47,7 @@
             "height": 1050
           },
           "video": {
-            "src": "./assets/video/finance-studio.mp4",
+            "src": "./assets/video/finance-studio.mp4?v=5",
             "poster": "./assets/video/finance-studio.webp",
             "captions": "./assets/video/finance-studio.en.vtt",
             "label": "Finance Studio demo video",
