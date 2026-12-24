@@ -135,6 +135,27 @@ function media(item, className, eager = false) {
   return add(figure, image, optional('figcaption', '', item.image.caption));
 }
 
+function demoVideo(item) {
+  if (!item.video?.src) return null;
+  const figure = node('figure', 'detail-media');
+  const video = node('video');
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = 'none';
+  video.src = item.video.src;
+  if (item.video.poster) video.poster = item.video.poster;
+  video.setAttribute('aria-label', item.video.label ?? item.title + ' demo video');
+  if (item.video.captions) {
+    const track = node('track');
+    track.kind = 'captions';
+    track.src = item.video.captions;
+    track.srclang = 'en';
+    track.label = 'English';
+    video.append(track);
+  }
+  return add(figure, video, optional('figcaption', '', item.video.caption));
+}
+
 // Marks the navigation link for the part of the page being read.
 function updateNav() {
   navFrame = 0;
@@ -329,13 +350,14 @@ function renderDetail(record) {
       backLink(ui.detailBack, sectionHref(section)),
       add(node('header', 'detail-header'),
         badges, title, optional('p', 'publication-authors', item.authors), optional('p', 'detail-summary', item.summary)));
-    if (section.kind === 'products') add(article, media(item, 'detail-media', true));
+    if (section.kind === 'products') add(article, demoVideo(item) ?? media(item, 'detail-media', true));
 
     const prose = node('div', 'detail-prose');
     for (const block of item.blocks ?? []) {
       const content = add(node('section', 'detail-block'), optional('h2', '', block.heading));
       for (const paragraph of block.paragraphs ?? []) add(content, node('p', '', paragraph));
       if (block.bullets?.length) add(content, add(node('ul'), ...block.bullets.map(bullet => node('li', '', bullet))));
+      add(content, action(block.link, 'button button-primary detail-action'));
       prose.append(content);
     }
     const sidebar = node('aside', 'detail-sidebar');

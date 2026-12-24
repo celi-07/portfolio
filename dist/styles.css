@@ -855,12 +855,17 @@ a:is(:hover, :focus-visible) > .row-arrow {
   background: var(--surface);
 }
 
-.detail-media img {
+.detail-media :is(img, video) {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 14px;
   box-shadow: 0 30px 60px -18px #1918174d;
+}
+
+.detail-media video {
+  aspect-ratio: 16 / 9;
+  background: #191817;
 }
 
 .detail-media figcaption {
@@ -888,6 +893,10 @@ a:is(:hover, :focus-visible) > .row-arrow {
 
 .detail-block {
   max-width: 66ch;
+}
+
+.detail-action {
+  margin-top: 22px;
 }
 
 .detail-block h2 {

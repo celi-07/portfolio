@@ -38,18 +38,28 @@
           "title": "Finance Studio",
           "subtitle": "AI Integrated Web and Mobile Finance App",
           "period": "",
-          "summary": "Track transactions, investments, and savings goals across personal and small-business finances.",
+          "summary": "Track spending, shared claims, investments, and savings goals in 20 currencies, with an AI assistant that drafts entries for you to review.",
           "image": {
-            "src": "./assets/work/finance-studio-demo.webp",
-            "alt": "Finance Studio overview with fictional balances and cash-flow charts",
-            "caption": "Live demo · Fictional data"
+            "src": "./assets/work/finance-studio-overview.webp",
+            "alt": "Finance Studio overview with a cash balance, cash movement chart, and spending breakdown",
+            "caption": "Current web app · Fictional data",
+            "width": 1680,
+            "height": 1050
+          },
+          "video": {
+            "src": "./assets/video/finance-studio.mp4",
+            "poster": "./assets/video/finance-studio.webp",
+            "captions": "./assets/video/finance-studio.en.vtt",
+            "label": "Finance Studio demo video",
+            "caption": "Demo video · 1 min 11 s · Fictional data"
           },
           "stack": [
             "Next.js",
             "React Native",
             "Expo",
             "PostgreSQL",
-            "Google Gemini API"
+            "Google Gemini API",
+            "Three.js"
           ],
           "blocks": [
             {
@@ -60,10 +70,17 @@
               ]
             },
             {
-              "heading": "AI-assisted entry on the web",
+              "heading": "An assistant that answers on the device first",
               "paragraphs": [
-                "The web assistant uses server-side Gemini tool calls to turn natural-language instructions and PDF statements into editable transaction drafts. The app validates the proposed fields, flags possible duplicates, and compares extracted statement totals with the draft rows before the user reviews and submits them.",
-                "The public AI demo uses a fixed fictional workspace. The mobile assistant uses a local English and Indonesian parser for draft entry and follow-up corrections."
+                "Common questions and simple entries, such as “coffee 45k from BCA”, are handled in the browser in English or Indonesian, without calling an AI model. Harder requests and bank statements go to Gemini, and the replies stream as they are written. Users can also connect their own Gemini, OpenAI, or Claude API key, which stays in the current tab and is never stored.",
+                "The assistant turns requests, PDFs, and images into editable drafts. The app validates the fields, flags possible duplicates, and compares extracted statement totals with the draft rows. Nothing is saved until the user reviews it.",
+                "The public AI demo runs live Gemini responses on a fixed fictional workspace, with no sign-in."
+              ]
+            },
+            {
+              "heading": "A 3D landing page",
+              "paragraphs": [
+                "I redesigned the public site around the real app, with a Three.js coin scene that moves one step at a time as visitors scroll. It falls back to still pictures without WebGL, and motion switches off for people who ask their device to reduce it."
               ]
             },
             {
@@ -87,6 +104,10 @@
               "url": "https://finance-studio.whiteeorangee.com/"
             },
             {
+              "label": "Try the AI demo",
+              "url": "https://finance-studio.whiteeorangee.com/ai-demo"
+            },
+            {
               "label": "GitHub",
               "url": "https://github.com/celi-07/finance-studio"
             },
@@ -101,11 +122,20 @@
           "title": "SnipMoor",
           "subtitle": "Windows clipboard manager",
           "period": "",
-          "summary": "Save, search, and reuse clipboard entries with a global keyboard shortcut.",
+          "summary": "Save, search, and reuse copied text and screenshots from a private library on your PC. A separate UAT version includes a one-day free trial.",
           "image": {
-            "src": "./assets/work/snipmoor-poster.webp",
-            "alt": "SnipMoor’s compact Windows clipboard history panel with fictional example clips",
-            "caption": "App preview · Sample clips"
+            "src": "./assets/work/snipmoor-library.webp",
+            "alt": "SnipMoor library with a list of sample clips and a preview of the selected note",
+            "caption": "App preview · Sample clips",
+            "width": 1620,
+            "height": 1110
+          },
+          "video": {
+            "src": "./assets/video/snipmoor.mp4",
+            "poster": "./assets/video/snipmoor.webp",
+            "captions": "./assets/video/snipmoor.en.vtt",
+            "label": "SnipMoor demo video",
+            "caption": "Demo video · 1 min 20 s · Sample clips"
           },
           "stack": [
             "Tauri",
@@ -114,6 +144,22 @@
             "Cloudflare"
           ],
           "blocks": [
+            {
+              "heading": "Try it free for one day",
+              "paragraphs": [
+                "SnipMoor UAT is the test version of the app, and it comes with a one-day free trial so you can try everything. Install it on a Windows 11 PC and start the free day inside the app. You don’t need an email or a card."
+              ],
+              "bullets": [
+                "The trial lasts 24 hours and works once per PC. It needs an internet connection.",
+                "UAT is a separate app with its own library. If you already use SnipMoor, quit it first because both use the same shortcuts.",
+                "Payments in UAT run in test mode, so please don’t pay with a real account. The regular version is not on sale yet.",
+                "The installer has no Windows publisher signature yet, so Windows may show a warning."
+              ],
+              "link": {
+                "label": "Download SnipMoor UAT",
+                "url": "https://github.com/celi-07/snipmoor-releases/releases/tag/uat-v1.0.7"
+              }
+            },
             {
               "heading": "Windows clipboard integration",
               "paragraphs": [
@@ -138,11 +184,16 @@
               "heading": "Licensing and desktop releases",
               "paragraphs": [
                 "I built a separate Cloudflare Workers and D1 service for device-bound licensing and activation. The desktop client verifies signed access grants and can continue to operate offline for a limited period.",
+                "UAT and production each have their own database, signing keys, and payment settings. The free trial is checked against the service’s clock and tied to the computer’s hardware, so reinstalling the app or changing the Windows clock doesn’t restart it.",
                 "I set up a signed Tauri update flow. The release tooling produces the installer, updater signature, update manifest, and checksums. Tests cover the native clipboard and licensing service alongside browser tests for the interface."
               ]
             }
           ],
           "links": [
+            {
+              "label": "Try UAT free for one day",
+              "url": "https://github.com/celi-07/snipmoor-releases/releases/tag/uat-v1.0.7"
+            },
             {
               "label": "Product site",
               "url": "https://snipmoor.whiteeorangee.com/"
