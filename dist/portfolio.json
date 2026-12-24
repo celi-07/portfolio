@@ -132,6 +132,13 @@
             "width": 1680,
             "height": 1050
           },
+          "video": {
+            "src": "./assets/video/banjir-nggak.mp4",
+            "poster": "./assets/video/banjir-nggak.webp",
+            "captions": "./assets/video/banjir-nggak.en.vtt",
+            "label": "Banjir nggak? demo video",
+            "caption": "Demo video · 1 min 12 s · Real data"
+          },
           "stack": [
             "Angular",
             "TypeScript",

@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.847 --> 00:00:02.065
+Banjir nggak?
+
+00:00:02.303 --> 00:00:03.716
+It means: does it flood?
+
+00:00:03.930 --> 00:00:05.002
+A good thing to ask,
+
+00:00:05.058 --> 00:00:06.774
+before you rent or buy a home.
+
+00:00:07.830 --> 00:00:10.427
+Type an address, or just the name of a
+
+00:00:10.427 --> 00:00:11.415
+housing estate.
+
+00:00:11.677 --> 00:00:12.823
+The map takes you there,
+
+00:00:13.073 --> 00:00:14.497
+and shows its flood history.
+
+00:00:17.830 --> 00:00:21.253
+This part of Jakarta had 176 official flood
+
+00:00:21.253 --> 00:00:23.078
+events in eight years.
+
+00:00:23.328 --> 00:00:25.456
+You can see every one of those years.
+
+00:00:26.864 --> 00:00:28.288
+So what happens when it rains?
+
+00:00:28.490 --> 00:00:30.383
+A machine learning model gives the chance
+
+00:00:30.383 --> 00:00:33.264
+of flood news, from a dry day to heavy rain.
+
+00:00:36.852 --> 00:00:38.992
+Every place comes with evidence.
+
+00:00:39.242 --> 00:00:40.557
+See when it was in the news,
+
+00:00:40.662 --> 00:00:42.390
+and how deep the water was.
+
+00:00:45.864 --> 00:00:47.591
+It covers all of Indonesia.
+
+00:00:47.842 --> 00:00:50.468
+Pick a year, and the whole map changes with it.
+
+00:00:54.876 --> 00:00:58.218
+Behind it are 136,000 flood records.
+
+00:00:58.444 --> 00:01:00.426
+A Python pipeline cleans them,
+
+00:01:00.701 --> 00:01:03.909
+and a Java API answers in an instant.
+
+00:01:05.343 --> 00:01:06.524
+Banjir nggak?
+
+00:01:06.762 --> 00:01:07.883
+Check before you move in.
