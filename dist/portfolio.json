@@ -31,7 +31,7 @@
       "id": "work",
       "title": "Personal projects",
       "kind": "products",
-      "intro": "Two apps I built for managing finances and reusing clipboard history.",
+      "intro": "Three apps I built for managing finances, checking flood risk, and reusing clipboard history.",
       "items": [
         {
           "id": "finance-studio",
@@ -114,6 +114,69 @@
             {
               "label": "Android tester download",
               "url": "https://github.com/celi-07/finance-studio-mobile/releases/tag/android-preview-2"
+            }
+          ]
+        },
+        {
+          "id": "banjir-nggak",
+          "title": "Banjir nggak?",
+          "subtitle": "Flood history and risk for Indonesia",
+          "period": "",
+          "summary": "Search any address in Indonesia to see how often flooding has been recorded there and how likely flood news is when it rains.",
+          "image": {
+            "src": "./assets/work/banjir-nggak-place.webp",
+            "alt": "Banjir nggak? showing Kampung Melayu with 176 official flood events, a chart by year, and a map with resident reports",
+            "caption": "Live site · Kampung Melayu, Jakarta",
+            "width": 1680,
+            "height": 1050
+          },
+          "stack": [
+            "Angular",
+            "TypeScript",
+            "Java",
+            "Spring Boot",
+            "PostgreSQL",
+            "Python",
+            "scikit-learn"
+          ],
+          "blocks": [
+            {
+              "heading": "One answer from scattered records",
+              "paragraphs": [
+                "Flood records in Indonesia are spread over news articles, agency maps, and resident reports. I built a Python pipeline that brings together about 136,000 of them, and checks and cleans them before they reach the site.",
+                "Jakarta uses official counts for each of its 261 kelurahan. The rest of the country uses floods in the news for each regency and city, so the site says which kind of record it is showing and never calls a place safe."
+              ]
+            },
+            {
+              "heading": "A flood-risk model tested on later years",
+              "paragraphs": [
+                "The model estimates the chance of flood news on a day from rain, flood history, and sea tides. Older floods count less, and I chose how quickly they fade by testing which setting best explained the following years.",
+                "On 2025 and 2026 data it had not seen, it scored an AUC of 0.83. On days with 50 mm of rain or more it predicted 22%, and flood news followed on 21%. It still underestimates floods on dry coastal days, and the project documents that limit.",
+                "A second model removes drills and tests from the resident reports. It made 5 mistakes in a sample of 212 Jakarta reports."
+              ]
+            },
+            {
+              "heading": "Search that finds housing estates",
+              "paragraphs": [
+                "OpenStreetMap misses many housing estates by name. I reduced 2.3 million open map records to about 30,000 housing estates and landmarks, and left out people’s own homes and small businesses. The API searches them while visitors type."
+              ]
+            },
+            {
+              "heading": "A Java API that starts in seconds",
+              "paragraphs": [
+                "The Spring Boot API runs in a container that stops when nobody is using it. I prepared the database and the loaded classes while building the image, so it starts in about four seconds in local tests.",
+                "Automated tests run the API on both H2 and PostgreSQL, and cover the pipeline and the Angular site."
+              ]
+            }
+          ],
+          "links": [
+            {
+              "label": "Open the site",
+              "url": "https://banjir-nggak.whiteeorangee.com/"
+            },
+            {
+              "label": "GitHub",
+              "url": "https://github.com/celi-07/banjir-nggak"
             }
           ]
         },
@@ -643,10 +706,12 @@
           "title": "Programming languages",
           "subtitle": "",
           "period": "",
-          "summary": "JavaScript, C#, Python, SQL, C, and Rust",
+          "summary": "JavaScript, TypeScript, C#, Java, Python, SQL, C, and Rust",
           "stack": [
             "JavaScript",
+            "TypeScript",
             "C#",
+            "Java",
             "Python",
             "SQL",
             "C",
@@ -656,7 +721,7 @@
             {
               "heading": "Where I use them",
               "paragraphs": [
-                "I work with JavaScript on React Native apps, C# and SQL on school systems, and Rust on SnipMoor’s desktop app. I also use Python and C, which I picked up at university and have continued to learn independently."
+                "I work with JavaScript on React Native apps, C# and SQL on school systems, and Rust on SnipMoor’s desktop app. Banjir nggak? uses TypeScript for the site, Java for the API, and Python for the data and models. I also use C, which I picked up at university and have continued to learn independently."
               ]
             }
           ]
@@ -670,7 +735,9 @@
           "stack": [
             "React Native CLI",
             "React",
+            "Angular",
             "ASP.NET",
+            "Spring Boot",
             "Redux",
             "Tauri",
             "Next.js",
@@ -680,7 +747,7 @@
             {
               "heading": "Where I use them",
               "paragraphs": [
-                "I use React Native CLI and Redux on school apps, and ASP.NET for school systems. I paired Next.js with Expo in Finance Studio and used Tauri with React for SnipMoor."
+                "I use React Native CLI and Redux on school apps, and ASP.NET for school systems. I paired Next.js with Expo in Finance Studio and used Tauri with React for SnipMoor. Banjir nggak? pairs an Angular site with a Spring Boot API."
               ]
             }
           ]
@@ -729,7 +796,7 @@
             {
               "heading": "Applied AI",
               "paragraphs": [
-                "I study artificial intelligence and machine learning at BINUS University, so I'm familiar with scikit-learn, pandas, and other python libraries for machine learning. As for Tensorflow Lite (TfLite) and MediaPipe, I used them in my final thesis paper, \"Hybrid MediaPipe-GRU Architecture for Efficient BISINDO Recognition\". For Finance Studio, I integrated Gemini to draft financial entries for users to review."
+                "I study artificial intelligence and machine learning at BINUS University, so I'm familiar with scikit-learn, pandas, and other python libraries for machine learning. As for Tensorflow Lite (TfLite) and MediaPipe, I used them in my final thesis paper, \"Hybrid MediaPipe-GRU Architecture for Efficient BISINDO Recognition\". For Finance Studio, I integrated Gemini to draft financial entries for users to review. For Banjir nggak?, I trained and tested the flood-risk and false-report models with scikit-learn."
               ]
             }
           ]
