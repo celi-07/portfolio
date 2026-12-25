@@ -229,7 +229,8 @@
               ],
               "link": {
                 "label": "Download SnipMoor UAT",
-                "url": "https://github.com/celi-07/snipmoor-releases/releases/tag/uat-v1.0.8"
+                "url": "https://github.com/celi-07/snipmoor-releases/releases/download/uat-v1.0.8/SnipMoor-UAT_1.0.8_x64-setup.exe",
+                "download": true
               }
             },
             {
@@ -264,7 +265,8 @@
           "links": [
             {
               "label": "Try UAT free for one day",
-              "url": "https://github.com/celi-07/snipmoor-releases/releases/tag/uat-v1.0.8"
+              "url": "https://github.com/celi-07/snipmoor-releases/releases/download/uat-v1.0.8/SnipMoor-UAT_1.0.8_x64-setup.exe",
+              "download": true
             },
             {
               "label": "Product site",

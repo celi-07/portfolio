@@ -97,7 +97,7 @@ function link(label, href, className, symbol) {
 
 function action(source, className, symbol = '↗') {
   if (!source?.label || !source.url) return null;
-  const anchor = link(source.label, source.url, className, symbol);
+  const anchor = link(source.label, source.url, className, source.download ? '↓' : symbol);
   if (source === portfolio.profile.cv && anchor.origin === location.origin) {
     anchor.download = '';
     anchor.querySelector('.link-arrow').textContent = '↓';
