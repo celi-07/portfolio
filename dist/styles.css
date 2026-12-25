@@ -1016,6 +1016,55 @@ a:is(:hover, :focus-visible) > .row-arrow {
   to { transform: none; }
 }
 
+/* On wide screens the hero fills one window. The cat gives up height so that the
+   two columns below it fit, and both columns end on the same line. */
+
+@media (min-width: 901px) {
+  .hero {
+    --below: 350px;
+    padding-bottom: clamp(28px, 100svh - 820px, 96px);
+  }
+
+  .hero-stage {
+    --cat: clamp(200px, (100svh - 72px - var(--below)) / .95, 36cqw);
+  }
+
+  .hero-info {
+    align-items: stretch;
+    padding-top: 48px;
+  }
+
+  .hero-copy,
+  .guide-host,
+  .project-guide {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-intro {
+    margin-bottom: 24px;
+  }
+
+  .hero-actions {
+    margin-top: auto;
+  }
+
+  .project-guide,
+  .project-guide .guide-project {
+    flex: 1;
+  }
+
+  .project-guide .guide-thumb {
+    height: 0;
+    min-height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .project-guide .guide-fetch {
+    align-self: start;
+  }
+}
+
 /* Smaller screens */
 
 @media (max-width: 900px) {
