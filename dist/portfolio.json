@@ -462,7 +462,8 @@
             {
               "heading": "Dashboard and connectivity",
               "bullets": [
-                "Rebuilt dashboard interfaces with Redux and added a standard offline-connectivity dialog across all modules."
+                "Rebuilt dashboard interfaces with Redux for global state management.",
+                "Added a standard offline-connectivity dialog across all app modules."
               ]
             }
           ],
@@ -779,7 +780,8 @@
             "MySQL",
             "PostgreSQL",
             "Supabase",
-            "Cloudflare"
+            "Cloudflare",
+            "Figma"
           ],
           "blocks": [
             {
